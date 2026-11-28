@@ -1,6 +1,6 @@
 import { ApiError, api } from "@/lib/api";
 
-export type UploadPurpose = "avatar" | "technician_document";
+export type UploadPurpose = "avatar" | "technician_document" | "booking_photo";
 
 interface SignResponse {
   uploadUrl: string;

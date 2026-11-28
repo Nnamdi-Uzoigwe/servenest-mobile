@@ -8,6 +8,9 @@ export default function CatalogLayout() {
         headerShown: false,
         contentStyle: { backgroundColor: colors.white },
       }}
-    />
+    >
+      {/* The booking flow has its own back handling, so a swipe cannot throw the answers away */}
+      <Stack.Screen name="book/[slug]" options={{ gestureEnabled: false }} />
+    </Stack>
   );
 }

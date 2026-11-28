@@ -3,13 +3,20 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet } from "react-native";
 
-export function BackButton() {
+interface BackButtonProps {
+  // Replaces the default "go back one screen", for example to step back inside a flow
+  onPress?: () => void;
+}
+
+export function BackButton({ onPress }: BackButtonProps) {
   const router = useRouter();
 
   return (
     <Pressable
-      onPress={() =>
-        router.canGoBack() ? router.back() : router.replace("/welcome")
+      onPress={
+        onPress ??
+        (() =>
+          router.canGoBack() ? router.back() : router.replace("/welcome"))
       }
       hitSlop={8}
       accessibilityRole="button"

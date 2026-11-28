@@ -1,12 +1,12 @@
 import { CategoryIcon } from "@/components/catalog/CategoryIcon";
 import { ErrorNotice } from "@/components/catalog/ErrorNotice";
 import {
-    AppText,
-    BackButton,
-    Button,
-    Loader,
-    Notice,
-    Panel,
+  AppText,
+  BackButton,
+  Button,
+  Loader,
+  Notice,
+  Panel,
 } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { useCategoryLookup, useService } from "@/lib/catalog";
@@ -21,11 +21,11 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    View,
-    useWindowDimensions,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -39,6 +39,7 @@ export default function ServiceDetail() {
 
   const signedIn = useAuthStore((s) => s.status === "signedIn");
   const setIntent = useOnboardingStore((s) => s.setIntent);
+  const setPendingService = useOnboardingStore((s) => s.setPendingService);
 
   const {
     data: service,
@@ -87,9 +88,18 @@ export default function ServiceDetail() {
 
   const canBook = service.isAvailable;
 
-  function signUp() {
+  function startBooking() {
+    router.push({
+      pathname: "/catalog/book/[slug]",
+      params: { slug: service!.slug },
+    });
+  }
+
+  // Guests are brought back to this service after they sign up or sign in
+  function goTo(path: "/customer/signup" | "/login") {
     setIntent("customer");
-    router.push("/customer/signup");
+    setPendingService(service!.slug);
+    router.push(path);
   }
 
   return (
@@ -194,12 +204,15 @@ export default function ServiceDetail() {
         {!canBook ? (
           <Button title="Not available right now" disabled />
         ) : signedIn ? (
-          <Button title="Booking opens soon" disabled />
+          <Button title="Book this service" onPress={startBooking} />
         ) : (
           <>
-            <Button title="Create an account to book" onPress={signUp} />
+            <Button
+              title="Create an account to book"
+              onPress={() => goTo("/customer/signup")}
+            />
             <Pressable
-              onPress={() => router.push("/login")}
+              onPress={() => goTo("/login")}
               hitSlop={10}
               style={styles.signIn}
             >
