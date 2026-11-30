@@ -1,11 +1,11 @@
 import { AppText } from "@/components/ui";
 import { MAX_DAYS_AHEAD } from "@/constants/booking";
 import {
-    MONTH_NAMES,
-    addDays,
-    formatDateLong,
-    lagosNow,
-    pad,
+  MONTH_NAMES,
+  addDays,
+  formatDateLong,
+  lagosNow,
+  pad,
 } from "@/lib/lagosTime";
 import { colors, radius, spacing } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";

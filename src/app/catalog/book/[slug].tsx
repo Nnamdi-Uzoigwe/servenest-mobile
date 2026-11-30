@@ -5,11 +5,11 @@ import { ReviewStep } from "@/components/booking/ReviewStep";
 import { ScheduleStep } from "@/components/booking/ScheduleStep";
 import { ErrorNotice } from "@/components/catalog/ErrorNotice";
 import {
-    BackButton,
-    Loader,
-    Notice,
-    Screen,
-    StepHeader,
+  BackButton,
+  Loader,
+  Notice,
+  Screen,
+  StepHeader,
 } from "@/components/ui";
 import { ApiError, errorMessage } from "@/lib/api";
 import { useAddresses, useCreateBooking } from "@/lib/bookings";
@@ -19,10 +19,10 @@ import { useAuthStore } from "@/store/authStore";
 import { colors, layout, spacing } from "@/theme";
 import type { BookingWindow } from "@/types/api";
 import {
-    Redirect,
-    useFocusEffect,
-    useLocalSearchParams,
-    useRouter,
+  Redirect,
+  useFocusEffect,
+  useLocalSearchParams,
+  useRouter,
 } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, BackHandler, ScrollView, StyleSheet, View } from "react-native";

@@ -30,6 +30,7 @@ export const colors = {
   warningSoft: "#fbefcf",
   danger: "#b42318",
   dangerSoft: "#fde8e4",
+  borderStrongFallback: "#cbb98f",
 } as const;
 
 export type ColorKey = keyof typeof colors;
