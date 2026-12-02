@@ -64,3 +64,15 @@ export function formatDateLong(date: string): string {
   const p = parts(date);
   return `${WEEKDAYS[p.weekday]}, ${p.day} ${MONTH_NAMES[p.month]} ${p.year}`;
 }
+
+// "3 Dec, 2:35 PM" in Nigerian time, worked out by hand so it never depends on the phone's settings
+export function formatDateTime(iso: string): string {
+  const d = new Date(new Date(iso).getTime() + OFFSET_MS);
+  const hours = d.getUTCHours();
+  const suffix = hours >= 12 ? "PM" : "AM";
+  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
+
+  return `${d.getUTCDate()} ${MONTH_NAMES[d.getUTCMonth()].slice(0, 3)}, ${hour12}:${pad(
+    d.getUTCMinutes(),
+  )} ${suffix}`;
+}

@@ -11,7 +11,13 @@ import {
   type ViewStyle,
 } from "react-native";
 
-type Variant = "primary" | "champagne" | "tonal" | "ghost" | "ghostOnInk";
+type Variant =
+  | "primary"
+  | "champagne"
+  | "tonal"
+  | "ghost"
+  | "ghostOnInk"
+  | "danger";
 type Size = "md" | "lg";
 
 interface ButtonProps extends Omit<PressableProps, "style" | "children"> {
@@ -37,6 +43,8 @@ const VARIANTS: Record<
   tonal: { bg: colors.champagneDeep, pressedBg: colors.champagne, fg: "ink" },
   ghost: { bg: "transparent", pressedBg: colors.champagne, fg: "ink" },
   ghostOnInk: { bg: "transparent", pressedBg: colors.inkLift, fg: "onInk" },
+  // For actions that cannot be undone
+  danger: { bg: colors.danger, pressedBg: colors.danger, fg: "onInk" },
 };
 
 export function Button({
@@ -83,7 +91,7 @@ export function Button({
               style={styles.icon}
             />
           ) : null}
-          <AppText variant="button" color={v.fg} style={styles.title}>
+          <AppText variant="button" color={v.fg}>
             {title}
           </AppText>
         </View>
@@ -104,8 +112,4 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.5 },
   row: { flexDirection: "row", alignItems: "center" },
   icon: { marginRight: spacing.sm },
-  title: {
-    fontWeight: 800,
-    fontSize: 18,
-  },
 });

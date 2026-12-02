@@ -1,47 +1,74 @@
-import { StatusPill } from "@/components/booking/StatusPill";
+import { BookingRow } from "@/components/booking/BookingRow";
 import { ErrorNotice } from "@/components/catalog/ErrorNotice";
 import { TabScaffold } from "@/components/shell/TabScaffold";
-import { AppText, EmptyState, Loader } from "@/components/ui";
-import { windowLabel } from "@/constants/booking";
-import { useMyBookings } from "@/lib/bookings";
-import { formatDate } from "@/lib/lagosTime";
-import { colors, spacing } from "@/theme";
-import type { Booking } from "@/types/api";
+import { Chip, EmptyState, Loader } from "@/components/ui";
+import { BOOKING_TABS } from "@/constants/booking";
+import { useBookingList } from "@/lib/bookings";
+import { useRefetchOnFocus } from "@/lib/useRefetchOnFocus";
+import { spacing } from "@/theme";
 import { useRouter } from "expo-router";
-import { StyleSheet, View } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
 
-function BookingRow({ booking }: { booking: Booking }) {
-  return (
-    <View style={styles.row}>
-      <AppText variant="caption" color="textMuted">
-        {booking.reference}
-      </AppText>
-      <AppText variant="h3" style={styles.name}>
-        {booking.serviceSnapshot.name}
-      </AppText>
-      <AppText variant="body" color="textMuted">
-        {formatDate(booking.preferredDate)},{" "}
-        {windowLabel(booking.preferredWindow)}
-      </AppText>
-      <View style={styles.pill}>
-        <StatusPill status={booking.status} />
-      </View>
-    </View>
-  );
-}
+// Customers have few bookings, so every page is loaded (up to 250) and grouped on the phone
+const MAX_PAGES = 5;
 
 export default function CustomerBookings() {
   const router = useRouter();
-  const { data, isLoading, isError, refetch } = useMyBookings();
-  const items = data?.items ?? [];
+  const list = useBookingList();
+  const [tab, setTab] = useState("all");
+
+  useRefetchOnFocus(list.refetch);
+
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = list;
+  const loadedPages = list.data?.pages.length ?? 0;
+
+  useEffect(() => {
+    if (hasNextPage && !isFetchingNextPage && loadedPages < MAX_PAGES)
+      void fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, loadedPages, fetchNextPage]);
+
+  const items = useMemo(
+    () => list.data?.pages.flatMap((page) => page.items) ?? [],
+    [list.data],
+  );
+
+  const counts = useMemo(
+    () =>
+      Object.fromEntries(
+        BOOKING_TABS.map((t) => [
+          t.key,
+          t.statuses
+            ? items.filter((b) => t.statuses!.includes(b.status)).length
+            : items.length,
+        ]),
+      ),
+    [items],
+  );
+
+  // Groups with nothing in them are hidden, and "All" is always there
+  const visibleTabs = BOOKING_TABS.filter(
+    (t) => t.key === "all" || (counts[t.key] ?? 0) > 0,
+  );
+  const active = visibleTabs.find((t) => t.key === tab) ?? visibleTabs[0];
+  const shown = active.statuses
+    ? items.filter((b) => active.statuses!.includes(b.status))
+    : items;
 
   return (
-    <TabScaffold title="Bookings" subtitle="Your requests and jobs">
-      {isLoading ? <Loader /> : null}
+    <TabScaffold
+      title="Bookings"
+      subtitle="Your requests and jobs"
+      onRefresh={() => void list.refetch()}
+      refreshing={list.isRefetching && !list.isFetchingNextPage}
+    >
+      {list.isLoading ? <Loader /> : null}
 
-      {isError ? <ErrorNotice onRetry={() => void refetch()} /> : null}
+      {list.isError && !list.data ? (
+        <ErrorNotice onRetry={() => void list.refetch()} />
+      ) : null}
 
-      {!isLoading && !isError && items.length === 0 ? (
+      {!list.isLoading && !list.isError && items.length === 0 ? (
         <EmptyState
           icon="calendar-outline"
           title="No bookings yet"
@@ -51,19 +78,37 @@ export default function CustomerBookings() {
         />
       ) : null}
 
-      {items.map((booking) => (
-        <BookingRow key={booking._id} booking={booking} />
-      ))}
+      {items.length > 0 ? (
+        <>
+          {/* Runs to the screen edges, so the next group peeks in and hints that it scrolls */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.tabs}
+            contentContainerStyle={styles.tabsContent}
+          >
+            {visibleTabs.map((t) => (
+              <Chip
+                key={t.key}
+                label={`${t.label} ${counts[t.key] ?? 0}`}
+                selected={t.key === active.key}
+                onPress={() => setTab(t.key)}
+              />
+            ))}
+          </ScrollView>
+
+          <View>
+            {shown.map((booking) => (
+              <BookingRow key={booking._id} booking={booking} />
+            ))}
+          </View>
+        </>
+      ) : null}
     </TabScaffold>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    paddingVertical: spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
-  },
-  name: { marginTop: 2 },
-  pill: { marginTop: spacing.sm },
+  tabs: { marginHorizontal: -spacing.xl, marginBottom: spacing.sm },
+  tabsContent: { paddingHorizontal: spacing.xl, gap: spacing.sm },
 });

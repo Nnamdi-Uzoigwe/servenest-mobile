@@ -1,21 +1,40 @@
 import { AppText } from "@/components/ui";
 import { colors, spacing } from "@/theme";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 interface TabScaffoldProps {
   title: string;
   subtitle?: string;
   children: React.ReactNode;
+  // Pass both to let the person pull down to reload
+  onRefresh?: () => void;
+  refreshing?: boolean;
 }
 
 // White screen with an emerald title. The green lives on the tab bar only.
-export function TabScaffold({ title, subtitle, children }: TabScaffoldProps) {
+export function TabScaffold({
+  title,
+  subtitle,
+  children,
+  onRefresh,
+  refreshing,
+}: TabScaffoldProps) {
   return (
     <SafeAreaView edges={["top"]} style={styles.root}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.body}
+        refreshControl={
+          onRefresh ? (
+            <RefreshControl
+              refreshing={!!refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.ink}
+              colors={[colors.ink]}
+            />
+          ) : undefined
+        }
       >
         <View style={styles.header}>
           <AppText variant="h1" color="ink">

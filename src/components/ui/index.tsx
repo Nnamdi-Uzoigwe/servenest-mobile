@@ -1,6 +1,7 @@
 export { AppText } from "@/components/ui/AppText";
 export { Avatar } from "@/components/ui/Avatar";
 export { BackButton } from "@/components/ui/BackButton";
+export { BottomSheet } from "@/components/ui/BottomSheet";
 export { Button } from "@/components/ui/Button";
 export { Chip } from "@/components/ui/Chip";
 export { EmptyState } from "@/components/ui/EmptyState";

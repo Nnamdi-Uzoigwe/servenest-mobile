@@ -198,9 +198,17 @@ export interface BookingPhoto {
   publicId: string;
 }
 
+export interface BookingCancellation {
+  by: "customer" | "admin";
+  reason?: string;
+  at: string;
+}
+
 export interface Booking {
   _id: string;
   reference: string;
+  // The service's id, used for "Book again"
+  service: string;
   serviceSnapshot: {
     name: string;
     categoryName: string;
@@ -224,6 +232,7 @@ export interface Booking {
   status: BookingStatus;
   statusHistory?: { status: BookingStatus; at: string; note?: string }[];
   rejectionReason?: string;
+  cancellation?: BookingCancellation;
   createdAt: string;
   updatedAt: string;
 }
@@ -242,4 +251,43 @@ export interface CreateBookingBody {
   preferredDate: string;
   preferredWindow: BookingWindow;
   clientRequestId: string;
+}
+
+export type QuoteStatus =
+  | "sent"
+  | "accepted"
+  | "declined"
+  | "expired"
+  | "withdrawn";
+
+export interface QuoteItem {
+  label: string;
+  quantity: number;
+  // Whole kobo
+  unitPrice: number;
+  amount: number;
+}
+
+export interface Quote {
+  _id: string;
+  booking: string;
+  version: number;
+  items: QuoteItem[];
+  subtotal: number;
+  discount: number;
+  total: number;
+  notes: string;
+  // YYYY-MM-DD in Nigerian time, valid through the end of that day
+  validUntil: string;
+  status: QuoteStatus;
+  // True when it ran out but the server has not closed it yet
+  isExpired: boolean;
+  respondedAt?: string;
+  declineReason?: string;
+  createdAt: string;
+}
+
+export interface QuoteReply {
+  quote: Quote;
+  booking: Booking;
 }
