@@ -11,6 +11,7 @@ export { Notice } from "@/components/ui/Notice";
 export { OtpInput } from "@/components/ui/OtpInput";
 export { Panel } from "@/components/ui/Panel";
 export { Screen } from "@/components/ui/Screen";
+export { SegmentedControl } from "@/components/ui/SegmentedControl";
 export { SelectField, type SelectOption } from "@/components/ui/SelectField";
 export { StepHeader } from "@/components/ui/StepHeader";
 export { StepProgress } from "@/components/ui/StepProgress";
