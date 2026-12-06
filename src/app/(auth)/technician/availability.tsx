@@ -29,7 +29,7 @@ export default function TechnicianAvailabilityStep() {
     setTimeError(badTime ? "End time must be after start time" : "");
     if (days.length === 0 || badTime) return;
 
-    router.push("/technician/review");
+    router.push("/technician/references");
   }
 
   return (

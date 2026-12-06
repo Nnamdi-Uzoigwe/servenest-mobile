@@ -78,7 +78,7 @@ export default function VerifyEmail() {
         <StepProgress total={3} current={1} />
       ) : null}
       {user?.role === "technician" ? (
-        <StepProgress total={6} current={5} />
+        <StepProgress total={7} current={6} />
       ) : null}
 
       <View style={styles.tile}>

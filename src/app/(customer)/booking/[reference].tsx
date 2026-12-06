@@ -4,28 +4,28 @@ import { QuoteCard } from "@/components/booking/QuoteCard";
 import { StatusPill } from "@/components/booking/StatusPill";
 import { ErrorNotice } from "@/components/catalog/ErrorNotice";
 import {
-    AppText,
-    BackButton,
-    BottomSheet,
-    Button,
-    Input,
-    Loader,
-    Notice,
-    Panel,
+  AppText,
+  BackButton,
+  BottomSheet,
+  Button,
+  Input,
+  Loader,
+  Notice,
+  Panel,
 } from "@/components/ui";
 import {
-    CANCELLABLE,
-    QUOTE_LABEL,
-    STATUS_MESSAGE,
-    windowLabel,
+  CANCELLABLE,
+  QUOTE_LABEL,
+  STATUS_MESSAGE,
+  windowLabel,
 } from "@/constants/booking";
 import { ApiError, errorMessage } from "@/lib/api";
 import {
-    useAcceptQuote,
-    useBooking,
-    useBookingQuotes,
-    useCancelBooking,
-    useDeclineQuote,
+  useAcceptQuote,
+  useBooking,
+  useBookingQuotes,
+  useCancelBooking,
+  useDeclineQuote,
 } from "@/lib/bookings";
 import { formatDateLong } from "@/lib/lagosTime";
 import { formatDuration, formatNaira } from "@/lib/money";
@@ -35,11 +35,11 @@ import type { Quote } from "@/types/api";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
-    Alert,
-    RefreshControl,
-    ScrollView,
-    StyleSheet,
-    View,
+  Alert,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -497,7 +497,7 @@ export default function BookingDetail() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.white },
+  safe: { flex: 1, backgroundColor: colors.paper },
   padded: { padding: layout.screenPadding },
   errorBody: { marginTop: spacing.xl },
   content: {

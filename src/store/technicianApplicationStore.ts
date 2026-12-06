@@ -1,4 +1,5 @@
 import { WORK_WEEK } from "@/constants/weekdays";
+import { emptyReference, type ReferenceDraft } from "@/lib/references";
 import type { Weekday, WorkingLocation } from "@/types/api";
 import { create } from "zustand";
 
@@ -19,8 +20,12 @@ interface Fields {
   days: Weekday[];
   startTime: string;
   endTime: string;
+  // Step 5
+  references: ReferenceDraft[];
   // Set when the server says the email or phone is taken, so step 1 can show it
   accountError: { field: "email" | "phone"; message: string } | null;
+  // Set when the server rejects the references, so step 5 can show it
+  referencesError: string | null;
 }
 
 const initial: Fields = {
@@ -36,7 +41,9 @@ const initial: Fields = {
   days: WORK_WEEK,
   startTime: "08:00",
   endTime: "17:00",
+  references: [emptyReference(), emptyReference()],
   accountError: null,
+  referencesError: null,
 };
 
 interface ApplicationState extends Fields {

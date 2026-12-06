@@ -1,14 +1,15 @@
 import { StepHeader } from "@/components/ui";
 import { useRouter } from "expo-router";
 
-// Account, About you, Skills and areas, Availability, Review, then Verify email
-export const TECHNICIAN_TOTAL_STEPS = 6;
+// Account, About you, Skills and areas, Availability, References, Review, then Verify email
+export const TECHNICIAN_TOTAL_STEPS = 7;
 
 export const TECHNICIAN_STEP_ROUTES = [
   "/technician/signup",
   "/technician/about",
   "/technician/skills",
   "/technician/availability",
+  "/technician/references",
   "/technician/review",
 ] as const;
 

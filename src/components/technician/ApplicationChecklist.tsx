@@ -1,11 +1,16 @@
 import {
-    AppText,
-    Avatar,
-    Button,
-    Loader,
-    Notice,
-    Panel,
+  AppText,
+  Avatar,
+  Button,
+  Loader,
+  Notice,
+  Panel,
 } from "@/components/ui";
+import {
+  MIN_REFERENCES,
+  OUTCOME_TEXT,
+  relationshipLabel,
+} from "@/constants/trust";
 import { cloudinaryThumb } from "@/lib/cloudinary";
 import { useAvatarUpload } from "@/lib/useAvatarUpload";
 import { useDocumentUpload } from "@/lib/useDocumentUpload";
@@ -15,19 +20,28 @@ import { colors, radius, spacing } from "@/theme";
 import type { DocumentType } from "@/types/api";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
+import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    Pressable,
-    StyleSheet,
-    View,
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  StyleSheet,
+  View,
 } from "react-native";
 
 type Source = "library" | "camera";
 
+// Which cards to flag as "Needs fixing", from the reasons staff ticked when they rejected the application
+export interface ChecklistAttention {
+  id?: boolean;
+  certificate?: boolean;
+  references?: boolean;
+}
+
 interface Slot {
   type: DocumentType;
+  attention: keyof ChecklistAttention;
   title: string;
   hint: string;
   docName: string;
@@ -39,6 +53,7 @@ interface Slot {
 const SLOTS: Slot[] = [
   {
     type: "id_card",
+    attention: "id",
     title: "Government ID",
     hint: "Required. A clear photo of your national ID, driver's licence or passport.",
     docName: "Government ID",
@@ -48,6 +63,7 @@ const SLOTS: Slot[] = [
   },
   {
     type: "certificate",
+    attention: "certificate",
     title: "Trade certificate",
     hint: "Optional. A training certificate, trade licence or similar.",
     docName: "Trade certificate",
@@ -69,15 +85,20 @@ function Card({
   title,
   hint,
   done,
+  attention,
   children,
 }: {
   title: string;
   hint: string;
   done: boolean;
+  attention?: boolean;
   children: ReactNode;
 }) {
   return (
-    <Panel tone="champagne" style={styles.card}>
+    <Panel
+      tone="champagne"
+      style={[styles.card, attention && styles.cardAttention]}
+    >
       <View style={styles.head}>
         <View style={[styles.mark, done && styles.markDone]}>
           {done ? (
@@ -85,7 +106,16 @@ function Card({
           ) : null}
         </View>
         <View style={styles.headText}>
-          <AppText variant="h3">{title}</AppText>
+          <View style={styles.titleRow}>
+            <AppText variant="h3">{title}</AppText>
+            {attention ? (
+              <View style={styles.fixPill}>
+                <AppText variant="caption" color="warning">
+                  Needs fixing
+                </AppText>
+              </View>
+            ) : null}
+          </View>
           <AppText variant="caption" color="textMuted">
             {hint}
           </AppText>
@@ -96,7 +126,12 @@ function Card({
   );
 }
 
-export function ApplicationChecklist() {
+export function ApplicationChecklist({
+  attention,
+}: {
+  attention?: ChecklistAttention;
+}) {
+  const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const { data: profile, isLoading, isError, refetch } = useTechnicianProfile();
   const avatar = useAvatarUpload();
@@ -122,6 +157,8 @@ export function ApplicationChecklist() {
   }
 
   const error = avatar.error || docs.error;
+  const references = profile.references ?? [];
+  const enough = references.length >= MIN_REFERENCES;
 
   function confirmRemove(id: string) {
     Alert.alert("Remove this document?", "You can add it again later.", [
@@ -175,6 +212,7 @@ export function ApplicationChecklist() {
             title={slot.title}
             hint={slot.hint}
             done={items.length > 0}
+            attention={attention?.[slot.attention]}
           >
             {items.length > 0 ? (
               <View style={styles.thumbs}>
@@ -226,6 +264,43 @@ export function ApplicationChecklist() {
           </Card>
         );
       })}
+
+      <Card
+        title="References"
+        hint={`Required. ${MIN_REFERENCES} people who know your work. We call them before we approve you.`}
+        done={enough}
+        attention={attention?.references}
+      >
+        {references.length > 0 ? (
+          <View style={styles.refList}>
+            {references.map((ref) => {
+              const outcome = OUTCOME_TEXT[ref.outcome];
+
+              return (
+                <View key={ref._id} style={styles.refRow}>
+                  <AppText variant="bodyMedium">{ref.name}</AppText>
+                  <AppText variant="caption" color="textMuted">
+                    {relationshipLabel(ref.relationship)}
+                  </AppText>
+                  <AppText variant="caption" color={outcome.color}>
+                    {outcome.text}
+                  </AppText>
+                </View>
+              );
+            })}
+          </View>
+        ) : null}
+
+        <Button
+          title={enough ? "Edit references" : "Add references"}
+          variant={enough ? "tonal" : "primary"}
+          size="md"
+          fullWidth={false}
+          icon={enough ? "create-outline" : "people-outline"}
+          onPress={() => router.push("/references")}
+          style={references.length > 0 ? styles.addGap : undefined}
+        />
+      </Card>
     </View>
   );
 }
@@ -235,6 +310,7 @@ const styles = StyleSheet.create({
   notice: { marginBottom: spacing.lg },
   retry: { marginTop: spacing.md },
   card: { marginBottom: spacing.md },
+  cardAttention: { borderColor: colors.warning },
   head: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -252,6 +328,18 @@ const styles = StyleSheet.create({
   },
   markDone: { backgroundColor: colors.ink },
   headText: { flex: 1 },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: spacing.sm,
+  },
+  fixPill: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 1,
+    borderRadius: radius.pill,
+    backgroundColor: colors.warningSoft,
+  },
   photoRow: { flexDirection: "row", alignItems: "center", gap: spacing.lg },
   thumbs: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
   thumbWrap: { width: 84, height: 84 },
@@ -275,4 +363,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   addGap: { marginTop: spacing.lg },
+  refList: { gap: spacing.md },
+  refRow: { gap: 1 },
 });

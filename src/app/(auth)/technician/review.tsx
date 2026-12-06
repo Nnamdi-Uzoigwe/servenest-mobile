@@ -1,10 +1,12 @@
 import {
-    TECHNICIAN_STEP_ROUTES,
-    TechnicianStepHeader,
+  TECHNICIAN_STEP_ROUTES,
+  TechnicianStepHeader,
 } from "@/components/onboarding/TechnicianStepHeader";
 import { AppText, Button, Notice, Panel, Screen } from "@/components/ui";
+import { relationshipLabel } from "@/constants/trust";
 import { summarizeDays, WEEKDAYS } from "@/constants/weekdays";
-import { errorMessage } from "@/lib/api";
+import { errorMessage, fieldErrors } from "@/lib/api";
+import { validateReferences } from "@/lib/references";
 import { formatTime } from "@/lib/time";
 import { useAuthStore } from "@/store/authStore";
 import { useApplicationStore } from "@/store/technicianApplicationStore";
@@ -64,6 +66,12 @@ export default function TechnicianReviewStep() {
   const [error, setError] = useState("");
 
   async function submit() {
+    const refs = validateReferences(app.references, app.phone);
+    if (!refs.ok) {
+      router.navigate("/technician/references");
+      return;
+    }
+
     setLoading(true);
     setError("");
 
@@ -86,14 +94,20 @@ export default function TechnicianReviewStep() {
           startTime: app.startTime,
           endTime: app.endTime,
         })),
+        references: refs.clean,
       });
 
       // Clear the saved answers, including the password, once the screen has gone
       setTimeout(app.reset, 500);
     } catch (err) {
       const message = errorMessage(err);
+      const fromServer = fieldErrors(err);
 
-      if (/email/i.test(message) || /phone/i.test(message)) {
+      if (fromServer.references) {
+        // Checked first, because a reference message can mention a phone number too
+        app.update({ referencesError: fromServer.references });
+        router.navigate("/technician/references");
+      } else if (/email/i.test(message) || /phone/i.test(message)) {
         // Send them back to the first step with the error on the right field
         app.update({
           accountError: {
@@ -111,7 +125,7 @@ export default function TechnicianReviewStep() {
 
   return (
     <Screen scroll contentContainerStyle={styles.content}>
-      <TechnicianStepHeader current={4} />
+      <TechnicianStepHeader current={5} />
 
       <AppText variant="h1" style={styles.title}>
         Review your application
@@ -152,9 +166,21 @@ export default function TechnicianReviewStep() {
         />
       </Section>
 
+      <Section title="References" step={4}>
+        {app.references.map((r, i) => (
+          <Line
+            key={i}
+            label={
+              r.relationship ? relationshipLabel(r.relationship) : "Reference"
+            }
+            value={`${r.name}, ${r.phone}`}
+          />
+        ))}
+      </Section>
+
       <Notice
         tone="info"
-        message="After you verify your email you will add your ID and certificates. An admin reviews everything before you can take jobs."
+        message="After you verify your email you will add your ID and certificates. An admin reviews everything, and calls your references, before you can take jobs."
       />
 
       {error ? (

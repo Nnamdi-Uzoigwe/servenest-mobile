@@ -34,6 +34,7 @@ export interface TechnicianSummary {
   rejectionReason?: string;
   suspensionReason?: string;
   isAvailable: boolean;
+  rejectionReasons?: RejectionCode[];
 }
 
 export interface AuthTokens {
@@ -78,6 +79,7 @@ export interface RegisterTechnicianInput extends RegisterCustomerInput {
   specializations: string[];
   workingLocations: WorkingLocation[];
   weeklyAvailability?: AvailabilitySlot[];
+  references?: ReferenceBody[];
 }
 
 export type DocumentType = "id_card" | "certificate" | "license" | "other";
@@ -100,6 +102,7 @@ export interface TechnicianProfile extends TechnicianSummary {
   workingLocations: WorkingLocation[];
   weeklyAvailability: AvailabilitySlot[];
   documents: TechnicianDocument[];
+  references: TechnicianReference[];
   createdAt: string;
   updatedAt: string;
 }
@@ -290,4 +293,40 @@ export interface Quote {
 export interface QuoteReply {
   quote: Quote;
   booking: Booking;
+}
+
+export type ReferenceRelationship =
+  | "previous_employer"
+  | "colleague"
+  | "past_customer"
+  | "community_leader"
+  | "relative"
+  | "other";
+
+export type ReferenceOutcome =
+  | "pending"
+  | "vouched"
+  | "unreachable"
+  | "declined";
+
+export type RejectionCode =
+  | "id_missing"
+  | "id_unclear"
+  | "id_mismatch"
+  | "certificate_needed"
+  | "details_incomplete"
+  | "references_needed"
+  | "reference_unreachable"
+  | "other";
+
+export interface ReferenceBody {
+  name: string;
+  phone: string;
+  relationship: ReferenceRelationship;
+}
+
+// What a technician sees of a reference: how the call went, never the staff note
+export interface TechnicianReference extends ReferenceBody {
+  _id: string;
+  outcome: ReferenceOutcome;
 }

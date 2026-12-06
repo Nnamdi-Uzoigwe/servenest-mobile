@@ -1,6 +1,6 @@
 import {
-    IntroSlides,
-    type IntroSlide,
+  IntroSlides,
+  type IntroSlide,
 } from "@/components/onboarding/IntroSlides";
 import { onboardingImages } from "@/constants/onboardingImages";
 import { useStatusBar } from "@/lib/useStatusBar";
@@ -11,7 +11,7 @@ const SLIDES: IntroSlide[] = [
     image: onboardingImages.technician[0],
     title: "Join a vetted network",
     description:
-      "Apply once. Our team reviews your details and documents, then you can start taking jobs.",
+      "Apply once. Our team reviews your documents and calls your references, then you can start taking jobs.",
   },
   {
     image: onboardingImages.technician[1],
