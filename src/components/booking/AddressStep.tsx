@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 2,
     borderColor: colors.line,
-    backgroundColor: colors.white,
+    backgroundColor: colors.paper,
   },
   optionSelected: {
     borderColor: colors.ink,

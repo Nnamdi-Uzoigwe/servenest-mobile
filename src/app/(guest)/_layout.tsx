@@ -6,7 +6,7 @@ export default function GuestLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: colors.white },
+        contentStyle: { backgroundColor: colors.paper },
       }}
     />
   );

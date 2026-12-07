@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
 //     overflow: "hidden",
 //     borderWidth: 1,
 //     borderColor: colors.line,
-//     backgroundColor: colors.white,
+//     backgroundColor: colors.paper,
 //   },
 //   label: {
 //     marginTop: spacing.sm,

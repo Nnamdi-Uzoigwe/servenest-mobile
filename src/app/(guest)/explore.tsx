@@ -15,7 +15,7 @@ export default function Explore() {
   }
 
   return (
-    <Screen ground="white" scroll contentContainerStyle={styles.content}>
+    <Screen ground="paper" scroll contentContainerStyle={styles.content}>
       <View style={styles.top}>
         <BackButton />
         <Button

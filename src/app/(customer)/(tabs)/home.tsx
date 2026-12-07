@@ -134,7 +134,7 @@ export default function CustomerHome() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.white },
+  root: { flex: 1, backgroundColor: colors.paper },
   content: {
     paddingHorizontal: layout.screenPadding,
     paddingTop: spacing.lg,

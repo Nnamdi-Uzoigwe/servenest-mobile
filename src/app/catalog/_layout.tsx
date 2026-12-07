@@ -6,7 +6,7 @@ export default function CatalogLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: colors.white },
+        contentStyle: { backgroundColor: colors.paper },
       }}
     >
       {/* The booking flow has its own back handling, so a swipe cannot throw the answers away */}

@@ -15,7 +15,7 @@ type Ground = "paper" | "ink" | "white";
 const GROUNDS: Record<Ground, string> = {
   paper: colors.paper,
   ink: colors.ink,
-  white: colors.white,
+  white: colors.paper,
 };
 
 interface ScreenProps {

@@ -117,7 +117,7 @@ export default function BookScreen() {
 
   if (isLoading) {
     return (
-      <Screen ground="white">
+      <Screen ground="paper">
         <Loader />
       </Screen>
     );
@@ -125,7 +125,7 @@ export default function BookScreen() {
 
   if (isError || !service) {
     return (
-      <Screen ground="white" contentContainerStyle={styles.problem}>
+      <Screen ground="paper" contentContainerStyle={styles.problem}>
         <BackButton />
         <View style={styles.problemBody}>
           <ErrorNotice onRetry={() => void refetch()} />
@@ -136,7 +136,7 @@ export default function BookScreen() {
 
   if (!service.isAvailable) {
     return (
-      <Screen ground="white" contentContainerStyle={styles.problem}>
+      <Screen ground="paper" contentContainerStyle={styles.problem}>
         <BackButton />
         <View style={styles.problemBody}>
           <Notice
@@ -174,7 +174,7 @@ export default function BookScreen() {
   }
 
   return (
-    <Screen ground="white" avoidKeyboard padded={false}>
+    <Screen ground="paper" avoidKeyboard padded={false}>
       {step < 4 ? (
         <View style={styles.header}>
           <StepHeader
@@ -269,6 +269,6 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lg,
     paddingBottom: spacing.xxxl,
   },
-  problem: { paddingTop: spacing.md, backgroundColor: colors.white },
+  problem: { paddingTop: spacing.md, backgroundColor: colors.paper },
   problemBody: { marginTop: spacing.xl },
 });

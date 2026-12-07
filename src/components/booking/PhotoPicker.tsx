@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.ink,
     borderWidth: 2,
-    borderColor: colors.white,
+    borderColor: colors.paper,
     alignItems: "center",
     justifyContent: "center",
   },

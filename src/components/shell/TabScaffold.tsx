@@ -54,7 +54,7 @@
 // }
 
 // const styles = StyleSheet.create({
-//   root: { flex: 1, backgroundColor: colors.white },
+//   root: { flex: 1, backgroundColor: colors.paper },
 //   body: {
 //     paddingHorizontal: spacing.xl,
 //     paddingTop: spacing.lg,

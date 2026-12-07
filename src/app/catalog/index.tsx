@@ -37,7 +37,7 @@ export default function CatalogBrowse() {
   const filterChips = (categories.data ?? []).filter((c) => c.serviceCount > 0);
 
   return (
-    <Screen ground="white" padded={false}>
+    <Screen ground="paper" padded={false}>
       <View style={styles.header}>
         <View style={styles.topRow}>
           <BackButton />

@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(2, 44, 34, 0.55)",
   },
   sheet: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.paper,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     paddingTop: spacing.md,

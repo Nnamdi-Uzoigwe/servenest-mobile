@@ -228,7 +228,7 @@ export default function ServiceDetail() {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.white },
+  flex: { flex: 1, backgroundColor: colors.paper },
   errorWrap: { paddingHorizontal: spacing.xl },
   back: { position: "absolute", left: spacing.xl },
   hero: { height: HERO_HEIGHT, backgroundColor: colors.champagne },
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     paddingTop: spacing.md,
     paddingHorizontal: spacing.xl,
-    backgroundColor: colors.white,
+    backgroundColor: colors.paper,
     borderTopWidth: 1,
     borderTopColor: colors.line,
   },

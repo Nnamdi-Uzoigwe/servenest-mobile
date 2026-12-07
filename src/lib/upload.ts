@@ -1,4 +1,6 @@
 import { ApiError, api } from "@/lib/api";
+import { File } from "expo-file-system";
+import { fetch as expoFetch } from "expo/fetch";
 
 export type UploadPurpose = "avatar" | "technician_document" | "booking_photo";
 
@@ -18,47 +20,59 @@ export interface UploadedImage {
 
 const TIMEOUT_MS = 60_000;
 
-// 1. ask our API for a signature, 2. upload straight to Cloudinary, 3. the caller registers the result
 export async function uploadImage(
   purpose: UploadPurpose,
   localUri: string,
   mimeType?: string,
   fileName?: string,
 ): Promise<UploadedImage> {
-  const sig = await api.post<SignResponse>("/uploads/sign", { purpose });
+  // 1. Request upload signature from ServeNest
+  const sig = await api.post<SignResponse>("/uploads/sign", {
+    purpose,
+  });
+
+  // 2. Create a File object from the local URI
+  const file = new File(localUri);
 
   const form = new FormData();
-  form.append("file", {
-    uri: localUri,
-    name: fileName ?? "upload.jpg",
-    type: mimeType ?? "image/jpeg",
-  } as unknown as Blob);
+
+  form.append("file", file);
   form.append("api_key", sig.apiKey);
   form.append("timestamp", String(sig.timestamp));
   form.append("signature", sig.signature);
   form.append("public_id", sig.publicId);
   form.append("allowed_formats", sig.allowedFormats);
 
+  // 3. Upload directly to Cloudinary
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
   let res: Response;
+
   try {
-    // No Content-Type header here, fetch sets the multipart boundary itself
-    res = await fetch(sig.uploadUrl, {
+    res = await expoFetch(sig.uploadUrl, {
       method: "POST",
       body: form,
       signal: controller.signal,
     });
-  } catch {
+  } catch (error) {
+    console.error("[Cloudinary Upload]", error);
+
+    if (error instanceof Error && error.name === "AbortError") {
+      throw new ApiError(408, "Upload timed out. Please try again.");
+    }
+
     throw new ApiError(
       0,
-      "Upload failed. Check your connection and try again.",
+      error instanceof Error
+        ? `Upload failed: ${error.message}`
+        : "Cloudinary connection failed.",
     );
   } finally {
     clearTimeout(timer);
   }
 
+  // 4. Process Cloudinary response
   const json = (await res.json().catch(() => null)) as {
     secure_url?: string;
     public_id?: string;
@@ -66,11 +80,16 @@ export async function uploadImage(
   } | null;
 
   if (!res.ok || !json?.secure_url || !json.public_id) {
+    console.error("[Cloudinary Response]", json);
+
     throw new ApiError(
       res.status || 0,
       json?.error?.message ?? "Upload failed. Please try again.",
     );
   }
 
-  return { url: json.secure_url, publicId: json.public_id };
+  return {
+    url: json.secure_url,
+    publicId: json.public_id,
+  };
 }
