@@ -9,7 +9,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 
-// A booking as a job ticket: what, when, where, and how far along it is
+// A booking as a job ticket: what, when, where, who, and how far along it is
 export function BookingCard({ booking }: { booking: Booking }) {
   const router = useRouter();
   const needsReply = booking.status === "quote_sent";
@@ -78,6 +78,12 @@ export function BookingCard({ booking }: { booking: Booking }) {
         {where}
       </AppText>
 
+      {booking.technicianName ? (
+        <AppText variant="bodyMedium" color="ink" style={styles.technician}>
+          With {booking.technicianName}
+        </AppText>
+      ) : null}
+
       <View style={styles.track}>
         <StageTrack status={booking.status} />
       </View>
@@ -105,6 +111,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.champagne,
   },
   name: { marginTop: spacing.xs, marginBottom: 2 },
+  technician: { marginTop: spacing.sm },
   track: { marginTop: spacing.lg },
   footer: {
     flexDirection: "row",

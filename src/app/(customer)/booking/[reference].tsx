@@ -2,6 +2,7 @@ import { BookingTimeline } from "@/components/booking/BookingTimeline";
 import { PhotoStrip } from "@/components/booking/PhotoStrip";
 import { QuoteCard } from "@/components/booking/QuoteCard";
 import { StatusPill } from "@/components/booking/StatusPill";
+import { TechnicianCard } from "@/components/booking/TechnicianCard";
 import { ErrorNotice } from "@/components/catalog/ErrorNotice";
 import {
   AppText,
@@ -280,6 +281,15 @@ export default function BookingDetail() {
             </AppText>
           ) : null}
         </Panel>
+
+        {booking.assignedTechnician ? (
+          <View style={styles.section}>
+            <TechnicianCard
+              technician={booking.assignedTechnician}
+              status={booking.status}
+            />
+          </View>
+        ) : null}
 
         {latest ? (
           <View style={styles.section}>

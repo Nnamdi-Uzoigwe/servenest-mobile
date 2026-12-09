@@ -233,6 +233,10 @@ export interface Booking {
   preferredDate: string;
   preferredWindow: BookingWindow;
   status: BookingStatus;
+  jobStage?: JobStage;
+  assignedTechnician?: AssignedTechnician;
+  // On list items only, once a technician is assigned
+  technicianName?: string;
   statusHistory?: { status: BookingStatus; at: string; note?: string }[];
   rejectionReason?: string;
   cancellation?: BookingCancellation;
@@ -329,4 +333,25 @@ export interface ReferenceBody {
 export interface TechnicianReference extends ReferenceBody {
   _id: string;
   outcome: ReferenceOutcome;
+}
+
+export type JobStage =
+  | "assigned"
+  | "accepted"
+  | "on_the_way"
+  | "arrived"
+  | "in_progress"
+  | "completed";
+
+// What the customer may know about their technician
+export interface AssignedTechnician {
+  name: string;
+  avatarUrl?: string;
+  yearsOfExperience: number;
+  completedJobsCount: number;
+  // Only once the technician has any ratings
+  ratingAverage?: number;
+  checks: { idReviewed: boolean; referencesVouched: number };
+  // Only once the technician has accepted the job, and only while it is active
+  phone?: string;
 }
