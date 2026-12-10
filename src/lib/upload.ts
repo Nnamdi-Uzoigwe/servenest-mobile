@@ -2,7 +2,11 @@ import { ApiError, api } from "@/lib/api";
 import { File } from "expo-file-system";
 import { fetch as expoFetch } from "expo/fetch";
 
-export type UploadPurpose = "avatar" | "technician_document" | "booking_photo";
+export type UploadPurpose =
+  | "avatar"
+  | "technician_document"
+  | "booking_photo"
+  | "job_photo";
 
 interface SignResponse {
   uploadUrl: string;

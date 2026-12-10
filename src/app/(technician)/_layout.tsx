@@ -11,6 +11,7 @@ export default function TechnicianLayout() {
       {/* Business rule 3: no job screens until an admin approves the account */}
       <Stack.Protected guard={approved}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="job/[reference]" />
       </Stack.Protected>
 
       <Stack.Protected guard={!approved}>

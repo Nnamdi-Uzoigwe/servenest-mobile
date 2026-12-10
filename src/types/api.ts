@@ -355,3 +355,99 @@ export interface AssignedTechnician {
   // Only once the technician has accepted the job, and only while it is active
   phone?: string;
 }
+
+export type JobGroup = "new" | "upcoming" | "active" | "completed";
+export type JobNextKey =
+  | "accept"
+  | "on_the_way"
+  | "arrived"
+  | "start"
+  | "complete";
+
+export interface JobNext {
+  key: JobNextKey;
+  label: string;
+  // Why the step cannot be taken yet, for example "You can set off from Tuesday 3 December 2026"
+  blockedReason?: string;
+}
+
+// The street and landmark only appear after the technician has accepted
+export interface JobAddress {
+  city: string;
+  state: string;
+  label?: string;
+  street?: string;
+  landmark?: string;
+}
+
+export interface JobListItem {
+  _id: string;
+  reference: string;
+  status: BookingStatus;
+  jobStage: JobStage;
+  group: JobGroup;
+  next: JobNext | null;
+  service: {
+    name: string;
+    categoryName: string;
+    estimatedDurationMinutes: number;
+  };
+  description: string;
+  preferredDate: string;
+  preferredWindow: BookingWindow;
+  address: JobAddress;
+  // Only after the technician has accepted
+  customer?: { name: string; phone: string };
+  times: {
+    acceptedAt?: string;
+    onTheWayAt?: string;
+    arrivedAt?: string;
+    startedAt?: string;
+    completedAt?: string;
+  };
+  createdAt: string;
+  problemPhotoCount?: number;
+}
+
+export interface JobPhoto {
+  _id: string;
+  kind: "before" | "after";
+  url: string;
+  publicId: string;
+  at: string;
+}
+
+export interface JobNote {
+  _id: string;
+  text: string;
+  at: string;
+}
+
+export interface JobIssue {
+  _id: string;
+  note: string;
+  photo?: BookingPhoto;
+  at: string;
+  // Whether the team has followed up
+  resolved: boolean;
+}
+
+export interface Job extends JobListItem {
+  problemPhotos?: BookingPhoto[];
+  evidence?: {
+    photos: JobPhoto[];
+    notes: JobNote[];
+    issues: JobIssue[];
+    summary?: string;
+  };
+}
+
+export interface JobList {
+  items: JobListItem[];
+  pagination: { page: number; limit: number; total: number; pages: number };
+}
+
+export interface JobsSummary {
+  counts: Record<JobGroup, number>;
+  next: JobListItem | null;
+}
